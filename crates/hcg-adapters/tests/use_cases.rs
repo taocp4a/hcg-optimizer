@@ -170,8 +170,7 @@ fn layered_and_speedtest_end_to_end_and_idempotent() {
     );
 }
 
-/// Every sample in one input: all bundles succeed, references stay intact, and property-test
-/// files without folders report their images as missing.
+/// Every sample in one input preserves its references.
 #[test]
 fn all_samples_in_one_run() {
     let result = process(sample_inputs(None));
@@ -205,7 +204,7 @@ fn all_samples_in_one_run() {
             .find(|b| b.plan.stem == stem)
             .expect(stem)
     };
-    assert_eq!(get("i04_sequence3").plan.missing.len(), 4);
+    assert!(get("i04_sequence3").plan.missing.is_empty());
     assert_eq!(get("i06_embedded_jpg").plan.embedded.len(), 1);
     assert_eq!(get("p2_L2R_2s").plan.transitions.len(), 1);
     // Unchanged bundles keep their hcg byte for byte.
@@ -255,4 +254,15 @@ fn speedtest_report() {
         file.bytes.starts_with(&[0xEF, 0xBB, 0xBF]) && file.bytes.windows(2).any(|w| w == b"\r\n")
     );
     eprintln!("{text}");
+}
+
+#[test]
+fn sequence_without_companion_files_reports_missing_resources() {
+    let files = sample_inputs(Some(&["i04_sequence3"]))
+        .into_iter()
+        .filter(|file| file.path.ends_with(".hcg"))
+        .collect();
+    let result = process(files);
+    assert_eq!(result.bundles.len(), 1);
+    assert_eq!(result.bundles[0].plan.missing.len(), 4);
 }

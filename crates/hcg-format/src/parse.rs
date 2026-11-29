@@ -210,18 +210,26 @@ fn read_object(r: &mut Reader<'_>) -> Result<Object, ParseError> {
     let len = r.byte_len(points, 12, "point count", at)?; // §6.1c
     r.scope("points", |r| r.take(len).map(|_| ()))?;
     let len = r.byte_len(text_len, 2, "text length", r.pos())?;
+    let start = r.pos();
     r.scope("text", |r| r.take(len).map(|_| ()))?;
+    let text = start..r.pos();
     let len = r.byte_len(text2_len, 2, "text2 length", r.pos())?;
+    let start = r.pos();
     r.scope("text2", |r| r.take(len).map(|_| ()))?;
+    let font = start..r.pos();
     if path_len > 0 {
         let len = r.byte_len(path_len, 2, "path length", r.pos())?;
         r.scope("external path", |r| {
             r.take(len).and_then(|_| r.take(8)).map(|_| ())
         })?;
     }
-    if has_rich {
+    let rich = if has_rich {
+        let start = r.pos();
         r.scope("rich text", skip_rich_text)?;
-    }
+        Some(start..r.pos())
+    } else {
+        None
+    };
     let rest = rest_start..r.pos();
 
     Ok(Object {
@@ -229,6 +237,9 @@ fn read_object(r: &mut Reader<'_>) -> Result<Object, ParseError> {
         image,
         images,
         rest,
+        text,
+        font,
+        rich,
     })
 }
 

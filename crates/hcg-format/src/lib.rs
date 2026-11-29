@@ -18,7 +18,9 @@ pub mod image_id;
 mod model;
 mod parse;
 mod reader;
+mod view;
 mod write;
+pub use view::ObjectView;
 
 pub use edit::{
     ImageRef, ImageRole, ImageSlot, ImageSource, MAX_PATH_UNITS, PageInfo, PageTransition,

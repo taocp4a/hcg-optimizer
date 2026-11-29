@@ -23,7 +23,7 @@ To add a sample, drop it here (with its image folder, if any), regenerate `refer
 | [Lines and points](#lines-and-points-f-s) | `f*`, `s*` | Point lists of freehand (type 1), line (type 2), ellipse (type 4) |
 | [Pages](#pages-p) | `p*` | Page transition effects and auto-advance |
 
-Image folders present: `v07_image`, `v08_image_moved`, `v10_bg`, `v11_two_images`, `v12_sameimg_twice`, `wo_images`, `layered`, `speedtest`. Property-test files reference images (e.g. `C:\test\mark_1.png`) but have **no folder here**, so they double as missing-file cases for the report.
+Image folders present: `v07_image`, `v08_image_moved`, `v10_bg`, `v11_two_images`, `v12_sameimg_twice`, `wo_images`, `layered`, `speedtest`. Property-test files reference images (e.g. `C:\test\mark_1.png`). Companion folders for i01/i02/i03/i04 and the three q_seq cases have been reconstructed from existing sample resources for viewer testing; HCG bytes are unchanged. Missing-file regression tests must copy the HCG into a temporary directory without its companions.
 
 ## Base files (`v*`)
 
@@ -155,3 +155,7 @@ Based on `v01_2pages`; the `p1`–`p5` files also put a red rectangle on page 1 
 | `p3_MIX_2s.hcg` | page 2: Mix, 2000 ms | Dissolve, 2 s |
 | `p4_auto_5s.hcg` | page 1: auto-advance 5 s | Advances after 5 s (Auto mode) |
 | `p5_auto_5s_L2R.hcg` | `p4` + `p2` | Auto-advance, then a 2 s wipe |
+
+## Reconstructed companions for viewer testing
+
+The i01/i02/i03/i04 and q_seq companion directories are derived additions. `mark_1.png` is byte-identical to the original v07 image. Sequence `mark_2.png` and `mark_3.png` come from existing sample resources with the same basename; all available same-basename originals were compared and had identical content. Their filenames use the identifiers already referenced by the synthetic sequence HCG (which differs from other samples' path/stamp identifiers). No HCG or original image was overwritten. This fixture repair is not a runtime fallback search rule. `i05_resaved.hcg` still has its original empty image block; the viewer retains a blank node and reports the absence of pixels.

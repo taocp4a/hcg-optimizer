@@ -53,6 +53,9 @@ pub(crate) struct Object {
     pub(crate) images: Vec<SafeBmp>,
     /// Sequence tail, points, texts, external path + stamp, RichText, raw.
     pub(crate) rest: Range<usize>,
+    pub(crate) text: Range<usize>,
+    pub(crate) font: Range<usize>,
+    pub(crate) rich: Option<Range<usize>>,
 }
 
 /// §6.2 SafeBMP block.

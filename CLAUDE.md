@@ -60,6 +60,8 @@ Format spec: [`project/docs/HCG_FORMAT.md`](project/docs/HCG_FORMAT.md). Check t
 
 Architecture: [`project/docs/ARCHITECTURE.md`](project/docs/ARCHITECTURE.md). Dependencies: [`project/docs/DEPENDENCIES.md`](project/docs/DEPENDENCIES.md).
 
+The viewer integration also uses read-only `hcg-format` object views: fixed records, point/sequence-tail and UTF-16/RichText byte slices, page layer/auto-advance timing metadata, and embedded image payload access. These views borrow the validated source; they add no rendering, editing, or filesystem behavior and preserve byte-identical writing. `crates/hcg-format/tests/object_views.rs` covers this surface. Interpretation into a native scene remains the consumer's responsibility.
+
 ## 4. Development workflow
 
 ```bash

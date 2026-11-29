@@ -91,6 +91,9 @@ pub struct PageInfo {
     pub transition: PageTransition,
     /// Number of objects on the page, over all its layers.
     pub object_count: usize,
+    pub layer_count: usize,
+    pub auto_advance: bool,
+    pub advance_seconds: i32,
 }
 
 impl HcgFile<'_> {
@@ -131,6 +134,9 @@ impl HcgFile<'_> {
                 height: i32_at(h, 0x10),
                 transition,
                 object_count: page.layers.iter().map(|l| l.objects.len()).sum(),
+                layer_count: page.layers.len(),
+                auto_advance: i32_at(h, 0x1C) != 0,
+                advance_seconds: i32_at(h, 0x20),
             }
         })
     }
@@ -173,6 +179,23 @@ impl HcgFile<'_> {
                 Ok(())
             }
             Payload::Embedded(_) | Payload::Empty { .. } => Err(EditError::NotAPath),
+        }
+    }
+
+    pub fn embedded_image(&self, slot: ImageSlot) -> Option<&[u8]> {
+        let layer = match slot.page {
+            None if slot.layer == 0 => &self.global_layer,
+            None => return None,
+            Some(page) => self.pages.get(page)?.layers.get(slot.layer)?,
+        };
+        let object = layer.objects.get(slot.object)?;
+        let image = match slot.role {
+            ImageRole::Primary => object.image.as_ref()?,
+            ImageRole::Sequence(index) => object.images.get(index)?,
+        };
+        match &image.payload {
+            Payload::Embedded(range) => self.data.get(range.clone()),
+            _ => None,
         }
     }
 
